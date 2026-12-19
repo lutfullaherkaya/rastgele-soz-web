@@ -1,0 +1,33 @@
+{
+  "name": "Nur Damlası — Risale-i Nur",
+  "short_name": "Nur Damlası",
+  "description": "Tüm Risale-i Nur külliyatından günlük okuma, rastgele kısım, tefeül ve anlık sanat eseri.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8F4EC",
+  "theme_color": "#1B4D3E",
+  "categories": ["books", "lifestyle", "education"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="tr" data-theme="paper">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Nur Damlası — Risale-i Nur Günlük Okuma &amp; Tefeül</title>
+  <meta name="description" content="Tüm Risale-i Nur külliyatından her gün rastgele bir kısım okuyun, tefeül açın, anlık sanat eseri görün ve tek dokunuşla risaleoku.com kaynağında okumaya devam edin.">
+  <meta name="theme-color" content="#1B4D3E" id="metaThemeColor">
+
+  <!-- PWA & iPhone 11 / iOS Safari -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Nur Damlası">
+  <meta name="format-detection" content="telephone=no">
+
+  <!-- Typography (graceful instant system fallback when offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Minimal sticky header -->
+    <header class="app-header">
+      <div class="header-inner">
+        <button type="button" class="brand" id="btnHome" title="Günün Kısmına Dön">
+          <img src="./icons/favicon.svg" alt="" class="brand-mark" width="32" height="32">
+          <span class="brand-text">
+            <strong>Nur Damlası</strong>
+            <small>Risale-i Nur Külliyatı</small>
+          </span>
+        </button>
+
+        <div class="header-actions">
+          <span class="streak-pill" id="streakBadge" title="Günlük okuma serisi" aria-label="Günlük okuma serisi">
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2c.6 3.2 4 5.2 4.8 9.2A5.5 5.5 0 0 1 11.4 18a5.4 5.4 0 0 1-5-5.3c0-2.1 1-4.1 2.4-5.7-.1 1.6.7 2.8 1.5 3.4-.3-2.5.4-6.2 1.7-8.4z"/></svg>
+            <span id="streakCount">1</span>
+          </span>
+
+          <button type="button" class="icon-btn" id="btnLugatToggle" title="Lûgat yardımcısı (kelime anlamları)" aria-label="Lûgat yardımcısını aç veya kapat" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+              <path d="M9 7h6M9 11h4"/>
+            </svg>
+          </button>
+
+          <button type="button" class="icon-btn" id="btnSettings" title="Görünüm ve Ayarlar" aria-label="Görünüm ve Ayarlar">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+
+          <button type="button" class="icon-btn install-btn" id="btnInstall" title="Uygulama olarak yükle" aria-label="Uygulama olarak yükle" hidden>
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12"/>
+              <path d="m7 10 5 5 5-5"/>
+              <path d="M5 21h14"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop inline action rail -->
+      <nav class="desktop-nav" aria-label="Ana gezinme">
+        <button type="button" class="dnav-btn" data-action="daily" id="dnavDaily">Günün Kısmı</button>
+        <button type="button" class="dnav-btn dnav-primary" data-action="random" id="dnavRandom">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 4 3 3-3 3"/><path d="M18 20l3-3-3-3"/><path d="M3 7h4c2 0 3.5 1.5 5 5s3 5 5 5h4"/><path d="M3 17h4c1.2 0 2.2-.5 3-1.4"/></svg>
+          Rastgele Kısım
+        </button>
+        <button type="button" class="dnav-btn dnav-gold" data-action="tefeul" id="dnavTefeul">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>
+          Tefeül Aç
+        </button>
+        <button type="button" class="dnav-btn" data-action="books" id="dnavBooks">
+          Kitaplar <span class="count-chip" id="dnavBooksCount">15/15</span>
+        </button>
+        <button type="button" class="dnav-btn" data-action="archive" id="dnavArchive">Arşiv</button>
+      </nav>
+    </header>
+
+    <!-- Main reading area -->
+    <main class="main-container">
+      <article class="reading-card" id="readingCard" aria-live="polite">
+        <!-- Card metadata header -->
+        <div class="card-meta">
+          <div class="mode-pill" id="modeBadge">
+            <span class="mode-dot" aria-hidden="true"></span>
+            <span id="modeText">Günün Kısmı</span>
+          </div>
+          <div class="citation-top" id="citationTop">Sözler · Yükleniyor...</div>
+        </div>
+
+        <!-- Tefeül seal banner (shown only when opened via Tefeül) -->
+        <div class="tefeul-banner" id="tefeulBanner" hidden>
+          <span class="tefeul-seal" aria-hidden="true">✦</span>
+          <div class="tefeul-banner-copy">
+            <strong>Tefeül ile Açılan Kısım</strong>
+            <span id="tefeulNiyetText" hidden></span>
+          </div>
+        </div>
+
+        <!-- Instant artwork frame (Layer 1 Canvas + Layer 2 Free AI image cross-fade) -->
+        <figure class="art-frame" id="artFrame">
+          <canvas id="artCanvas" width="960" height="600" aria-label="Bu kısım için oluşturulan sanatsal görsel"></canvas>
+          <img id="artImage" alt="" decoding="async" hidden>
+
+          <div class="art-overlay-top">
+            <span class="art-status" id="artStatus" hidden>
+              <span class="spinner-dot" aria-hidden="true"></span>
+              <span id="artStatusText">Görsel çiziliyor...</span>
+            </span>
+          </div>
+
+          <div class="art-overlay-bottom">
+            <span class="art-motif-label" id="artMotifLabel">Tezhip</span>
+            <div class="art-controls">
+              <button type="button" class="art-chip-btn" id="btnGenArt" title="Bu kısım için yapay zekâ görseli oluştur veya yenile">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>
+                <span id="btnGenArtLabel">AI Görsel</span>
+              </button>
+              <button type="button" class="art-chip-btn" id="btnSaveCard" title="Görsel kart olarak indir veya paylaş" aria-label="Görsel kart olarak indir veya paylaş">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L5 21"/></svg>
+                <span>Kart</span>
+              </button>
+            </div>
+          </div>
+        </figure>
+
+        <!-- Reading body -->
+        <div class="card-body">
+          <!-- Context expand: previous -->
+          <div class="context-bar" id="prevContextBar" hidden>
+            <button type="button" class="context-btn" id="btnExpandPrev">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+              Önceki paragrafı göster
+            </button>
+          </div>
+          <div class="passage-context passage-prev" id="prevContextText" hidden></div>
+
+          <!-- Primary passage text -->
+          <div class="passage-content" id="passageContent">
+            <div class="loading-skeleton">
+              <div class="skel-line skel-wide"></div>
+              <div class="skel-line"></div>
+              <div class="skel-line skel-mid"></div>
+              <div class="skel-line"></div>
+            </div>
+          </div>
+
+          <!-- Context expand: next -->
+          <div class="passage-context passage-next" id="nextContextText" hidden></div>
+          <div class="context-bar" id="nextContextBar" hidden>
+            <button type="button" class="context-btn" id="btnExpandNext">
+              Devamını oku
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </div>
+
+          <!-- Full citation footer -->
+          <div class="citation-box">
+            <div class="citation-ornament" aria-hidden="true">❖</div>
+            <div class="citation-details">
+              <span class="citation-book" id="citationBook">—</span>
+              <span class="citation-sub" id="citationSub">—</span>
+            </div>
+          </div>
+
+          <!-- Optional personal note indicator -->
+          <div class="note-preview" id="notePreview" hidden>
+            <div class="note-preview-head">
+              <span>Kişisel Notunuz</span>
+              <button type="button" class="text-link-btn" id="btnEditCurrentNote">Düzenle</button>
+            </div>
+            <p id="notePreviewText"></p>
+          </div>
+        </div>
+
+        <!-- Card action bar -->
+        <div class="card-actions">
+          <a href="https://risaleoku.com/" target="_blank" rel="noopener noreferrer" class="btn-source" id="btnSourceLink">
+            <span class="btn-source-text">risaleoku.com'da Oku</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+              <polyline points="15 3 21 3 21 9"/>
+              <line x1="10" y1="14" x2="21" y2="3"/>
+            </svg>
+          </a>
+
+          <div class="action-icons">
+            <button type="button" class="act-btn" id="btnFavorite" title="Favorilere ekle" aria-label="Favorilere ekle" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+              </svg>
+              <span>Kaydet</span>
+            </button>
+
+            <button type="button" class="act-btn" id="btnSpeak" title="Sesli dinle" aria-label="Sesli dinle" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+              <span id="btnSpeakLabel">Dinle</span>
+            </button>
+
+            <button type="button" class="act-btn" id="btnCopy" title="Metni kopyala" aria-label="Metni kopyala">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>Kopyala</span>
+            </button>
+
+            <button type="button" class="act-btn" id="btnShare" title="Paylaş" aria-label="Paylaş">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="18" cy="5" r="3"/>
+                <circle cx="6" cy="12" r="3"/>
+                <circle cx="18" cy="19" r="3"/>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+              </svg>
+              <span>Paylaş</span>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Subtle desktop keyboard hints -->
+      <p class="desktop-hints" aria-hidden="true">
+        Kısayollar: <kbd>R</kbd> Rastgele · <kbd>T</kbd> Tefeül · <kbd>G</kbd> Günün Kısmı · <kbd>K</kbd> Kitaplar · <kbd>F</kbd> Kaydet · <kbd>L</kbd> Lûgat
+      </p>
+
+      <!-- Secondary footer -->
+      <footer class="app-footer">
+        <span id="corpusStatsText">Risale-i Nur Külliyatı · 15 Eser</span>
+        <span class="sep">·</span>
+        <button type="button" class="footer-link" id="btnFooterInstall">Telefona Yükle</button>
+        <span class="sep">·</span>
+        <a href="https://risaleoku.com/" target="_blank" rel="noopener noreferrer" class="footer-link">risaleoku.com</a>
+      </footer>
+    </main>
+
+    <!-- Sticky mobile bottom navigation bar (iPhone 11 safe-area padded) -->
+    <nav class="bottom-nav" aria-label="Alt menü">
+      <button type="button" class="bnav-item" id="bnavDaily" data-action="daily">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+        <span>Günün</span>
+      </button>
+
+      <button type="button" class="bnav-item bnav-random" id="bnavRandom" data-action="random">
+        <span class="bnav-pill">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m18 4 3 3-3 3"/>
+            <path d="m18 20 3-3-3-3"/>
+            <path d="M3 7h4c2 0 3.5 1.5 5 5s3 5 5 5h4"/>
+            <path d="M3 17h4c1.2 0 2.2-.5 3-1.4"/>
+          </svg>
+        </span>
+        <span>Rastgele</span>
+      </button>
+
+      <button type="button" class="bnav-item bnav-tefeul" id="bnavTefeul" data-action="tefeul">
+        <span class="bnav-pill bnav-pill-gold">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/>
+          </svg>
+        </span>
+        <span>Tefeül</span>
+      </button>
+
+      <button type="button" class="bnav-item" id="bnavBooks" data-action="books">
+        <span class="bnav-icon-wrap">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+          <span class="bnav-badge" id="bnavBooksCount">15</span>
+        </span>
+        <span>Kitaplar</span>
+      </button>
+
+      <button type="button" class="bnav-item" id="bnavArchive" data-action="archive">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span>Arşiv</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Backdrop shared by sheets -->
+  <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+
+  <!-- 1. Kitap Seçimi Sheet -->
+  <section class="sheet" id="sheetBooks" role="dialog" aria-modal="true" aria-labelledby="sheetBooksTitle" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <div>
+        <h2 id="sheetBooksTitle">Kitap Seçimi</h2>
+        <p class="sheet-sub" id="booksSelectionSummary">15 / 15 eser seçili</p>
+      </div>
+      <button type="button" class="sheet-close" data-close-sheet aria-label="Kapat">×</button>
+    </div>
+
+    <div class="preset-row">
+      <button type="button" class="preset-chip" data-preset="all">Tümü (15)</button>
+      <button type="button" class="preset-chip" data-preset="ana">Ana 4 Eser</button>
+      <button type="button" class="preset-chip" data-preset="lahika">Lâhikalar</button>
+      <button type="button" class="preset-chip" data-preset="diger">Diğer Eserler</button>
+    </div>
+
+    <div class="sheet-scroll">
+      <div class="book-list" id="bookList"></div>
+    </div>
+
+    <div class="sheet-footer">
+      <button type="button" class="btn-primary-full" id="btnApplyBooks">Seçimi Kaydet</button>
+    </div>
+  </section>
+
+  <!-- 2. Tefeül Sheet -->
+  <section class="sheet sheet-tefeul" id="sheetTefeul" role="dialog" aria-modal="true" aria-labelledby="sheetTefeulTitle" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <div>
+        <h2 id="sheetTefeulTitle">Tefeül Aç</h2>
+        <p class="sheet-sub">Seçili eserlerden rastgele bir sayfa, nasibinize ne çıkarsa</p>
+      </div>
+      <button type="button" class="sheet-close" data-close-sheet aria-label="Kapat">×</button>
+    </div>
+
+    <div class="sheet-scroll tefeul-body">
+      <div class="tefeul-emblem" id="tefeulEmblem" aria-hidden="true">
+        <svg viewBox="0 0 120 120" width="96" height="96">
+          <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2" stroke-dasharray="3 5"/>
+          <g fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="28" y="28" width="64" height="64" rx="2"/>
+            <rect x="28" y="28" width="64" height="64" rx="2" transform="rotate(45 60 60)"/>
+          </g>
+          <path d="M60 40 C60 40 67 50 67 56 A7 7 0 1 1 53 56 C53 50 60 40 60 40Z" fill="currentColor"/>
+          <path d="M59 69 L45 65 L45 77 L59 81 Z" fill="currentColor" fill-opacity="0.82"/>
+          <path d="M61 69 L75 65 L75 77 L61 81 Z" fill="currentColor" fill-opacity="0.65"/>
+        </svg>
+      </div>
+
+      <p class="tefeul-quote">“Bismillâhirrahmânirrahîm”<br><small>Kalbinizi toparlayıp niyet edin; seçili <span id="tefeulBookCount">15</span> eser arasından bir kısım açılsın.</small></p>
+
+      <label class="niyet-label" for="tefeulNiyetInput">İsterseniz kısa bir niyet yazın (yalnızca cihazınızda kalır)</label>
+      <textarea id="tefeulNiyetInput" class="niyet-input" rows="2" maxlength="160" placeholder="Örn: Bugünkü işlerimde hayır ve ferahlık için..."></textarea>
+
+      <button type="button" class="btn-tefeul-open" id="btnPerformTefeul">
+        <span class="spark-icon" aria-hidden="true">✦</span>
+        <span>Niyet Et ve Kitabı Aç</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 3. Arşiv Sheet (Favoriler, Geçmiş, Tefeüller) -->
+  <section class="sheet" id="sheetArchive" role="dialog" aria-modal="true" aria-labelledby="sheetArchiveTitle" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <div>
+        <h2 id="sheetArchiveTitle">Arşiv</h2>
+        <p class="sheet-sub">Kaydettiğiniz kısımlar, notlar ve okuma geçmişi</p>
+      </div>
+      <button type="button" class="sheet-close" data-close-sheet aria-label="Kapat">×</button>
+    </div>
+
+    <div class="tab-row" role="tablist">
+      <button type="button" class="tab-btn active" role="tab" data-tab="favorites" aria-selected="true">Favoriler <span id="favCountBadge">0</span></button>
+      <button type="button" class="tab-btn" role="tab" data-tab="history" aria-selected="false">Geçmiş</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="tefeul" aria-selected="false">Tefeüller</button>
+    </div>
+
+    <div class="sheet-scroll">
+      <div class="archive-list" id="archiveList"></div>
+    </div>
+  </section>
+
+  <!-- 4. Görünüm & Ayarlar Sheet -->
+  <section class="sheet" id="sheetSettings" role="dialog" aria-modal="true" aria-labelledby="sheetSettingsTitle" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <div>
+        <h2 id="sheetSettingsTitle">Görünüm ve Ayarlar</h2>
+        <p class="sheet-sub">Okuma rahatlığınızı kendinize göre ayarlayın</p>
+      </div>
+      <button type="button" class="sheet-close" data-close-sheet aria-label="Kapat">×</button>
+    </div>
+
+    <div class="sheet-scroll settings-body">
+      <div class="setting-group">
+        <span class="setting-label">Okuma Teması</span>
+        <div class="theme-picker">
+          <button type="button" class="theme-option" data-theme-choice="paper">
+            <span class="swatch swatch-paper">Aa</span>
+            <span>Kâğıt</span>
+          </button>
+          <button type="button" class="theme-option" data-theme-choice="sepia">
+            <span class="swatch swatch-sepia">Aa</span>
+            <span>Sepya</span>
+          </button>
+          <button type="button" class="theme-option" data-theme-choice="night">
+            <span class="swatch swatch-night">Aa</span>
+            <span>Gece</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-row-head">
+          <span class="setting-label">Yazı Boyutu</span>
+          <span class="setting-val" id="fontSizeLabel">19 px</span>
+        </div>
+        <div class="font-control">
+          <button type="button" class="font-step-btn" id="btnFontDec" aria-label="Yazıyı küçült">A−</button>
+          <input type="range" id="fontSizeSlider" min="16" max="26" step="1" value="19" aria-label="Yazı boyutu">
+          <button type="button" class="font-step-btn" id="btnFontInc" aria-label="Yazıyı büyüt">A+</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <span class="setting-label">Anlık Görsel Üretimi</span>
+        <p class="setting-hint">Her kısım önce anında cihazınızda tezhip/suluboya olarak çizilir; dilerseniz üzerine ücretsiz yapay zekâ görseli (FLUX) de üretilir.</p>
+        <div class="segmented" id="aiArtModeGroup">
+          <button type="button" class="seg-btn" data-ai-mode="auto">Otomatik AI</button>
+          <button type="button" class="seg-btn" data-ai-mode="manual">İsteğe Bağlı</button>
+          <button type="button" class="seg-btn" data-ai-mode="procedural">Sadece Çizim</button>
+        </div>
+      </div>
+
+      <div class="setting-group setting-toggle-row">
+        <div>
+          <span class="setting-label">Lûgat Yardımcısı</span>
+          <p class="setting-hint">Osmanlıca kelimelerin altı çizilir; dokununca sade Türkçesi açılır.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="chkLugat">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <strong id="statDays">1</strong>
+          <span>Günlük Seri</span>
+        </div>
+        <div class="stat-box">
+          <strong id="statRead">0</strong>
+          <span>Okunan</span>
+        </div>
+        <div class="stat-box">
+          <strong id="statFav">0</strong>
+          <span>Favori</span>
+        </div>
+        <div class="stat-box">
+          <strong id="statTefeul">0</strong>
+          <span>Tefeül</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Note Editor Sheet -->
+  <section class="sheet sheet-compact" id="sheetNote" role="dialog" aria-modal="true" aria-labelledby="sheetNoteTitle" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <div>
+        <h2 id="sheetNoteTitle">Kişisel Not</h2>
+        <p class="sheet-sub" id="noteCitationSub">Bu kısma dair tefekkür notunuz</p>
+      </div>
+      <button type="button" class="sheet-close" data-close-sheet aria-label="Kapat">×</button>
+    </div>
+    <div class="sheet-scroll">
+      <textarea id="noteEditorInput" class="niyet-input" rows="4" maxlength="600" placeholder="Aklınıza gelen bir nükte, dua veya hatırlatmayı yazın..."></textarea>
+    </div>
+    <div class="sheet-footer note-footer">
+      <button type="button" class="btn-secondary" id="btnDeleteNote">Notu Sil</button>
+      <button type="button" class="btn-primary-full" id="btnSaveNote">Kaydet</button>
+    </div>
+  </section>
+
+  <!-- 6. PWA Install / iPhone 11 Guide Sheet -->
+  <section class="sheet sheet-compact" id="sheetInstall" role="dialog" aria-modal="true" aria-labelledby="sheetInstallTitle" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <div>
+        <h2 id="sheetInstallTitle">Uygulama Gibi Yükle</h2>
+        <p class="sheet-sub">Ana ekrandan tek dokunuşla ve çevrimdışı kullanın</p>
+      </div>
+      <button type="button" class="sheet-close" data-close-sheet aria-label="Kapat">×</button>
+    </div>
+    <div class="sheet-scroll install-body">
+      <div id="installNativeBox" hidden>
+        <p class="install-lead">Nur Damlası cihazınıza uygulama olarak yüklenmeye hazır.</p>
+        <button type="button" class="btn-primary-full" id="btnTriggerNativeInstall">Şimdi Yükle</button>
+      </div>
+
+      <div id="installIosBox">
+        <p class="install-lead"><strong>iPhone / Safari'de</strong> ana ekrana eklemek için:</p>
+        <ol class="install-steps">
+          <li>Alttaki Safari çubuğundaki <strong>Paylaş</strong> simgesine (yukarı oklu kare) dokunun.</li>
+          <li>Açılan menüden <strong>“Ana Ekrana Ekle”</strong> seçeneğine dokunun.</li>
+          <li>Sağ üstteki <strong>“Ekle”</strong> butonuna basın — Nur Damlası gerçek bir uygulama gibi açılır.</li>
+        </ol>
+      </div>
+
+      <div id="installAlreadyBox" hidden>
+        <p class="install-lead">Nur Damlası zaten uygulama olarak yüklü görünüyor. Bereketli okumalar!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Share Options Sheet -->
+  <section class="sheet sheet-compact" id="sheetShare" role="dialog" aria-modal="true" aria-labelledby="sheetShareTitle" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <div>
+        <h2 id="sheetShareTitle">Paylaş</h2>
+        <p class="sheet-sub">Metin veya güzel tasarımlı görsel kart olarak paylaşın</p>
+      </div>
+      <button type="button" class="sheet-close" data-close-sheet aria-label="Kapat">×</button>
+    </div>
+    <div class="sheet-scroll share-grid">
+      <button type="button" class="share-option" id="btnShareText">
+        <span class="share-opt-icon">✎</span>
+        <div>
+          <strong>Metin Olarak Paylaş</strong>
+          <small>Kısım, kaynak bilgisi ve risaleoku.com bağlantısıyla</small>
+        </div>
+      </button>
+      <button type="button" class="share-option" id="btnShareImage">
+        <span class="share-opt-icon">❖</span>
+        <div>
+          <strong>Görsel Kart Oluştur</strong>
+          <small>Instagram / WhatsApp için 1080×1350 tasarımlı PNG</small>
+        </div>
+      </button>
+      <button type="button" class="share-option" id="btnCopySourceUrl">
+        <span class="share-opt-icon">↗</span>
+        <div>
+          <strong>Kaynak Bağlantısını Kopyala</strong>
+          <small id="shareSourceUrlPreview">risaleoku.com</small>
+        </div>
+      </button>
+    </div>
+  </section>
+
+  <!-- Lûgat Floating Popover -->
+  <div class="lugat-popover" id="lugatPopover" role="dialog" aria-live="polite" hidden>
+    <div class="lugat-pop-head">
+      <strong id="lugatWordTitle">kelime</strong>
+      <button type="button" class="lugat-pop-close" id="btnCloseLugatPop" aria-label="Kapat">×</button>
+    </div>
+    <p id="lugatWordMeaning"></p>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
