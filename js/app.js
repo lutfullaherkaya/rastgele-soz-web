@@ -3,8 +3,7 @@
  * Main ES module controller.
  */
 
-import { renderProceduralArt, createShareCardBlob } from './art.js';
-import { annotateElement, clearAnnotations } from './lugat.js';
+import { annotateElement, clearAnnotations } from './lugat.js?v=3';
 
 const STORAGE_KEY = 'nur_damlasi_state_v1';
 const ARABIC_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/g;
@@ -30,7 +29,6 @@ let catalog = null;
 const bookCache = new Map();
 
 let currentPassage = null; // { id, bookId, bookTitle, chapterTitle, chapterIdx, startIdx, endIdx, prevIdx, nextIdx, page, risaleokuUrl, hasDirectPage, paragraphs, text, mode, niyet }
-let currentArtSeedOffset = 0;
 let isSpeaking = false;
 let activeArchiveTab = 'favorites';
 let editingNotePassageId = null;
@@ -473,18 +471,9 @@ function updateNotePreview() {
 function updateNavActiveState(mode) {
   const isDaily = mode === 'daily';
   const isTefeul = mode === 'tefeul';
-  $('#bnavDaily').classList.toggle('is-active', isDaily);
-  $('#dnavDaily').classList.toggle('is-active', isDaily);
-  $('#bnavTefeul').classList.toggle('is-active', isTefeul);
-}
-
-function renderPassageArtwork(passage, seedOffset = 0) {
-  currentArtSeedOffset = seedOffset;
-  const canvas = $('#artCanvas');
-  const mood = renderProceduralArt(canvas, passage, seedOffset);
-  if (mood) {
-    $('#artMotifLabel').textContent = mood.label;
-  }
+  $('#bnavDaily')?.classList.toggle('is-active', isDaily);
+  $('#dnavDaily')?.classList.toggle('is-active', isDaily);
+  $('#bnavTefeul')?.classList.toggle('is-active', isTefeul);
 }
 
 function renderPassage(passage, { recordHistory = false, recordTefeul = false } = {}) {
@@ -552,9 +541,6 @@ function renderPassage(passage, { recordHistory = false, recordTefeul = false } 
 
   // Render passage body
   renderParagraphStack($('#passageContent'), passage.paragraphs, true);
-
-  // Render instant artwork (+ optional free AI cross-fade)
-  renderPassageArtwork(passage, 0);
 
   // Favorite & note
   updateFavoriteButton();
@@ -981,46 +967,6 @@ async function sharePassageText() {
   closeAllSheets();
 }
 
-async function shareOrDownloadImageCard() {
-  if (!currentPassage) return;
-  showToast('Görsel kart hazırlanıyor…');
-  const artEl = $('#artCanvas');
-  const cite = [currentPassage.bookTitle, currentPassage.chapterTitle, currentPassage.page ? `s. ${currentPassage.page}` : ''].filter(Boolean).join(' · ');
-  const blob = await createShareCardBlob(currentPassage, artEl, cite, currentPassage.mode === 'tefeul');
-  if (!blob) {
-    showToast('Görsel kart oluşturulamadı.');
-    return;
-  }
-
-  const fileName = `nur-damlasi-${currentPassage.bookId}.png`;
-  const file = new File([blob], fileName, { type: 'image/png' });
-
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({
-        title: cite,
-        files: [file]
-      });
-      closeAllSheets();
-      return;
-    } catch (e) {
-      if (e && e.name === 'AbortError') return;
-    }
-  }
-
-  // Fallback: direct PNG download
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = fileName;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
-  showToast('Görsel kart indirildi.');
-  closeAllSheets();
-}
-
 function setupPwaInstall() {
   const isStandalone =
     window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
@@ -1065,9 +1011,14 @@ function setupPwaInstall() {
   });
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {
-      // Service worker registration skipped on unsupported contexts
-    });
+    navigator.serviceWorker
+      .register('./sw.js', { updateViaCache: 'none' })
+      .then((reg) => {
+        reg.update().catch(() => {});
+      })
+      .catch(() => {
+        // Service worker registration skipped on unsupported contexts
+      });
   }
 }
 
@@ -1167,33 +1118,24 @@ function bindEvents() {
         : 'Lûgat kapatıldı.'
     );
   };
-  $('#btnLugatToggle').addEventListener('click', handleLugatToggle);
-  $('#chkLugat').addEventListener('change', (e) => {
+  $('#btnLugatToggle')?.addEventListener('click', handleLugatToggle);
+  $('#chkLugat')?.addEventListener('change', (e) => {
     state.lugatEnabled = e.target.checked;
     saveState();
     applyLugatState();
   });
 
-  // Artwork controls (instant procedural re-seed + card export)
-  $('#btnRefreshArt').addEventListener('click', () => {
-    if (!currentPassage) return;
-    currentArtSeedOffset += 1;
-    renderPassageArtwork(currentPassage, currentArtSeedOffset);
-  });
-  $('#btnSaveCard').addEventListener('click', () => shareOrDownloadImageCard());
-
   // Context expand
-  $('#btnExpandPrev').addEventListener('click', expandPrev);
-  $('#btnExpandNext').addEventListener('click', expandNext);
+  $('#btnExpandPrev')?.addEventListener('click', expandPrev);
+  $('#btnExpandNext')?.addEventListener('click', expandNext);
 
   // Reading card actions
-  $('#btnFavorite').addEventListener('click', toggleFavorite);
-  $('#btnSpeak').addEventListener('click', toggleSpeak);
-  $('#btnCopy').addEventListener('click', () => copyText(buildPlainShareText(), 'Kısım panoya kopyalandı.'));
-  $('#btnShare').addEventListener('click', () => openSheet('sheetShare'));
-  $('#btnShareText').addEventListener('click', sharePassageText);
-  $('#btnShareImage').addEventListener('click', shareOrDownloadImageCard);
-  $('#btnCopySourceUrl').addEventListener('click', () => {
+  $('#btnFavorite')?.addEventListener('click', toggleFavorite);
+  $('#btnSpeak')?.addEventListener('click', toggleSpeak);
+  $('#btnCopy')?.addEventListener('click', () => copyText(buildPlainShareText(), 'Kısım panoya kopyalandı.'));
+  $('#btnShare')?.addEventListener('click', () => openSheet('sheetShare'));
+  $('#btnShareText')?.addEventListener('click', sharePassageText);
+  $('#btnCopySourceUrl')?.addEventListener('click', () => {
     if (currentPassage) copyText(currentPassage.risaleokuUrl, 'Kaynak bağlantısı kopyalandı.');
     closeAllSheets();
   });

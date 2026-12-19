@@ -1,7 +1,7 @@
 {
   "name": "Nur Damlası — Risale-i Nur",
   "short_name": "Nur Damlası",
-  "description": "Tüm Risale-i Nur külliyatından günlük okuma, rastgele kısım, tefeül ve anlık sanat eseri.",
+  "description": "Tüm Risale-i Nur külliyatından günlük okuma, rastgele kısım ve tefeül uygulaması.",
   "lang": "tr",
   "start_url": "./",
   "scope": "./",

@@ -317,7 +317,8 @@ input:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 13px 16px 10px;
+  padding: 15px 18px 12px;
+  border-bottom: 1px solid var(--line);
   flex-wrap: wrap;
 }
 
@@ -358,7 +359,7 @@ input:focus-visible {
 
 /* Tefeül Seal Banner */
 .tefeul-banner {
-  margin: 0 14px 10px;
+  margin: 12px 16px 0;
   padding: 10px 13px;
   border-radius: 13px;
   background: linear-gradient(135deg, var(--gold-soft), transparent);
@@ -392,147 +393,9 @@ input:focus-visible {
   font-style: italic;
 }
 
-/* Artwork Frame */
-.art-frame {
-  position: relative;
-  margin: 0 12px;
-  aspect-ratio: 16 / 10;
-  border-radius: var(--radius-inner);
-  overflow: hidden;
-  background: var(--surface-soft);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
-}
-
-.art-frame canvas,
-.art-frame img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-}
-
-.art-frame img {
-  opacity: 0;
-  transition: opacity 0.65s ease;
-}
-
-.art-frame img.is-visible {
-  opacity: 1;
-}
-
-.art-frame::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0.16) 0%,
-    transparent 28%,
-    transparent 62%,
-    rgba(0, 0, 0, 0.36) 100%
-  );
-}
-
-.art-overlay-top {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  right: 10px;
-  z-index: 3;
-  display: flex;
-  justify-content: flex-start;
-  pointer-events: none;
-}
-
-.art-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: rgba(15, 22, 18, 0.62);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: #f8f3e8;
-  font-size: 11px;
-  font-weight: 500;
-}
-
-.spinner-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #f2d694;
-  animation: pulseDot 1.15s ease-in-out infinite;
-}
-
-@keyframes pulseDot {
-  0%, 100% { opacity: 0.35; transform: scale(0.8); }
-  50% { opacity: 1; transform: scale(1.15); }
-}
-
-.art-overlay-bottom {
-  position: absolute;
-  bottom: 9px;
-  left: 10px;
-  right: 10px;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.art-motif-label {
-  font-size: 11px;
-  font-weight: 600;
-  color: rgba(255, 250, 240, 0.92);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
-  letter-spacing: 0.03em;
-}
-
-.art-controls {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.art-chip-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 30px;
-  padding: 0 10px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(15, 22, 18, 0.58);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: #fdf9f0;
-  font-size: 11.5px;
-  font-weight: 600;
-  transition: background-color 0.18s ease, transform 0.15s ease;
-}
-
-.art-chip-btn:hover {
-  background: rgba(15, 22, 18, 0.78);
-}
-
-.art-chip-btn:active {
-  transform: scale(0.95);
-}
-
-.art-chip-btn:disabled {
-  opacity: 0.65;
-  cursor: wait;
-}
-
 /* Reading body */
 .card-body {
-  padding: 20px 18px 14px;
+  padding: 20px 18px 16px;
 }
 
 .context-bar {
@@ -1717,7 +1580,6 @@ input:focus-visible {
 @media (max-width: 380px) {
   .brand-text small { display: none; }
   .card-body { padding: 16px 14px 12px; }
-  .art-motif-label { display: none; }
 }
 
 /* ==========================================================================
@@ -1801,11 +1663,11 @@ input:focus-visible {
   }
 
   .card-meta {
-    padding: 16px 24px 12px;
+    padding: 16px 26px 13px;
   }
 
-  .art-frame {
-    margin: 0 20px;
+  .tefeul-banner {
+    margin: 14px 26px 0;
   }
 
   .card-body {
