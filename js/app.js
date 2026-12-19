@@ -3,7 +3,7 @@
  * Main ES module controller.
  */
 
-import { renderProceduralArt, generateAiArt, createShareCardBlob } from './art.js';
+import { renderProceduralArt, createShareCardBlob } from './art.js';
 import { annotateElement, clearAnnotations } from './lugat.js';
 
 const STORAGE_KEY = 'nur_damlasi_state_v1';
@@ -11,11 +11,11 @@ const ARABIC_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/g;
 const LATIN_RE = /[A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]/g;
 
 const DEFAULT_STATE = {
+  schemaVersion: 2,
   selectedBooks: null, // populated with all 15 book ids once catalog loads
   theme: 'paper',
   fontSize: 19,
-  aiArtMode: 'auto', // 'auto' | 'manual' | 'procedural'
-  lugatEnabled: false,
+  lugatEnabled: true,
   favorites: [], // [{ id, bookId, bookTitle, chapterTitle, page, risaleokuUrl, excerpt, ts, c, s, e }]
   notes: {}, // { [passageId]: string }
   history: [], // [{ id, bookId, bookTitle, chapterTitle, page, risaleokuUrl, excerpt, mode, ts, c, s, e }]
@@ -31,8 +31,6 @@ const bookCache = new Map();
 
 let currentPassage = null; // { id, bookId, bookTitle, chapterTitle, chapterIdx, startIdx, endIdx, prevIdx, nextIdx, page, risaleokuUrl, hasDirectPage, paragraphs, text, mode, niyet }
 let currentArtSeedOffset = 0;
-let currentArtObjectUrl = null;
-let currentArtAbort = null;
 let isSpeaking = false;
 let activeArchiveTab = 'favorites';
 let editingNotePassageId = null;
@@ -52,12 +50,18 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return structuredClone(DEFAULT_STATE);
     const parsed = JSON.parse(raw);
-    return {
+    const merged = {
       ...structuredClone(DEFAULT_STATE),
       ...parsed,
       streak: { ...DEFAULT_STATE.streak, ...(parsed.streak || {}) },
       notes: parsed.notes && typeof parsed.notes === 'object' ? parsed.notes : {}
     };
+    // Migrate v1 users to default Lûgat ON
+    if ((parsed.schemaVersion || 1) < 2) {
+      merged.lugatEnabled = true;
+      merged.schemaVersion = 2;
+    }
+    return merged;
   } catch {
     return structuredClone(DEFAULT_STATE);
   }
@@ -177,15 +181,6 @@ function applyFontSize(px) {
   if (slider) slider.value = String(clamped);
   const label = $('#fontSizeLabel');
   if (label) label.textContent = `${clamped} px`;
-  saveState();
-}
-
-function applyAiArtMode(mode) {
-  const valid = ['auto', 'manual', 'procedural'].includes(mode) ? mode : 'auto';
-  state.aiArtMode = valid;
-  $$('.seg-btn[data-ai-mode]').forEach((btn) => {
-    btn.classList.toggle('is-active', btn.dataset.aiMode === valid);
-  });
   saveState();
 }
 
@@ -483,84 +478,12 @@ function updateNavActiveState(mode) {
   $('#bnavTefeul').classList.toggle('is-active', isTefeul);
 }
 
-function revokeCurrentArtUrl() {
-  if (currentArtObjectUrl) {
-    URL.revokeObjectURL(currentArtObjectUrl);
-    currentArtObjectUrl = null;
-  }
-}
-
-async function triggerAiArtForCurrent(forceFresh = false) {
-  if (!currentPassage) return;
-  if (currentArtAbort) {
-    currentArtAbort.abort();
-    currentArtAbort = null;
-  }
-
-  const artImg = $('#artImage');
-  const statusEl = $('#artStatus');
-  const statusText = $('#artStatusText');
-  const genBtn = $('#btnGenArt');
-  const genLabel = $('#btnGenArtLabel');
-
-  const controller = new AbortController();
-  currentArtAbort = controller;
-  const passageSnapshotId = currentPassage.id;
-  const seedSnapshot = currentArtSeedOffset;
-
-  genBtn.disabled = true;
-  statusText.textContent = forceFresh ? 'Yeni görsel üretiliyor…' : 'AI görsel çiziliyor…';
-  statusEl.hidden = false;
-
-  const result = await generateAiArt(currentPassage, seedSnapshot, controller.signal, forceFresh);
-
-  // Stale request guard
-  if (controller.signal.aborted || !currentPassage || currentPassage.id !== passageSnapshotId || currentArtSeedOffset !== seedSnapshot) {
-    if (result && result.objectUrl) URL.revokeObjectURL(result.objectUrl);
-    return;
-  }
-
-  genBtn.disabled = false;
-  statusEl.hidden = true;
-
-  if (result && result.objectUrl) {
-    revokeCurrentArtUrl();
-    currentArtObjectUrl = result.objectUrl;
-    artImg.src = result.objectUrl;
-    artImg.hidden = false;
-    requestAnimationFrame(() => artImg.classList.add('is-visible'));
-    genLabel.textContent = 'Yenile';
-  } else if (forceFresh) {
-    showToast('AI görsel şu an meşgul, yerel tezhip çizimi gösteriliyor.');
-  }
-}
-
 function renderPassageArtwork(passage, seedOffset = 0) {
-  if (currentArtAbort) {
-    currentArtAbort.abort();
-    currentArtAbort = null;
-  }
   currentArtSeedOffset = seedOffset;
-  revokeCurrentArtUrl();
-
-  const artImg = $('#artImage');
-  artImg.classList.remove('is-visible');
-  artImg.removeAttribute('src');
-  artImg.hidden = true;
-  $('#artStatus').hidden = true;
-  $('#btnGenArt').disabled = false;
-  $('#btnGenArtLabel').textContent = 'AI Görsel';
-
-  // Layer 1: 0ms instant procedural watercolor + tezhip art
   const canvas = $('#artCanvas');
   const mood = renderProceduralArt(canvas, passage, seedOffset);
   if (mood) {
     $('#artMotifLabel').textContent = mood.label;
-  }
-
-  // Layer 2: Auto FLUX AI image when enabled
-  if (state.aiArtMode === 'auto') {
-    triggerAiArtForCurrent(false);
   }
 }
 
@@ -1061,8 +984,7 @@ async function sharePassageText() {
 async function shareOrDownloadImageCard() {
   if (!currentPassage) return;
   showToast('Görsel kart hazırlanıyor…');
-  const artImg = $('#artImage');
-  const artEl = !artImg.hidden && artImg.classList.contains('is-visible') && artImg.naturalWidth > 0 ? artImg : $('#artCanvas');
+  const artEl = $('#artCanvas');
   const cite = [currentPassage.bookTitle, currentPassage.chapterTitle, currentPassage.page ? `s. ${currentPassage.page}` : ''].filter(Boolean).join(' · ');
   const blob = await createShareCardBlob(currentPassage, artEl, cite, currentPassage.mode === 'tefeul');
   if (!blob) {
@@ -1233,15 +1155,6 @@ function bindEvents() {
   $('#btnFontDec').addEventListener('click', () => applyFontSize(state.fontSize - 1));
   $('#btnFontInc').addEventListener('click', () => applyFontSize(state.fontSize + 1));
 
-  $$('.seg-btn[data-ai-mode]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      applyAiArtMode(btn.dataset.aiMode);
-      if (btn.dataset.aiMode === 'auto' && currentPassage && $('#artImage').hidden) {
-        triggerAiArtForCurrent(false);
-      }
-    });
-  });
-
   const handleLugatToggle = () => {
     state.lugatEnabled = !state.lugatEnabled;
     saveState();
@@ -1261,16 +1174,11 @@ function bindEvents() {
     applyLugatState();
   });
 
-  // Artwork controls
-  $('#btnGenArt').addEventListener('click', () => {
-    const alreadyHasAi = !$('#artImage').hidden && $('#artImage').classList.contains('is-visible');
-    if (alreadyHasAi) {
-      currentArtSeedOffset += 1;
-      renderProceduralArt($('#artCanvas'), currentPassage, currentArtSeedOffset);
-      triggerAiArtForCurrent(true);
-    } else {
-      triggerAiArtForCurrent(false);
-    }
+  // Artwork controls (instant procedural re-seed + card export)
+  $('#btnRefreshArt').addEventListener('click', () => {
+    if (!currentPassage) return;
+    currentArtSeedOffset += 1;
+    renderPassageArtwork(currentPassage, currentArtSeedOffset);
   });
   $('#btnSaveCard').addEventListener('click', () => shareOrDownloadImageCard());
 
@@ -1362,7 +1270,6 @@ function bindEvents() {
 async function init() {
   applyTheme(state.theme);
   applyFontSize(state.fontSize);
-  applyAiArtMode(state.aiArtMode);
   applyLugatState();
   updateStreak();
   bindEvents();

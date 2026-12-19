@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nur-damlasi-v1';
+const CACHE_NAME = 'nur-damlasi-v2';
 const SHELL_ASSETS = [
   './',
   './index.html',

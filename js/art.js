@@ -1,21 +1,11 @@
 /**
- * Nur Damlası — Dual-Layer Free Artwork Engine
+ * Nur Damlası — Instant Offline Procedural Artwork & Quote Card Engine
  *
- * Layer 1 (0ms Instant, 100% Free & Offline):
+ * 0ms Instant, 100% Free & Offline:
  *   Content-aware procedural watercolor/gouache atmospheric canvas painting
  *   with volumetric light, subtle paper grain, and delicate antique-gold
- *   Seljuk/tezhip corner geometry.
- *
- * Layer 2 (~3-6s Free AI Artwork, CORS-verified):
- *   Public Black Forest Labs FLUX.1-schnell Hugging Face Space via Gradio SSE API.
- *   Blobs cached in IndexedDB (LRU max 40 images) so repeat views load instantaneously.
- *   Gracefully stays on Layer 1 whenever offline, slow, or rate-limited.
+ *   Seljuk/tezhip corner geometry + 1080x1350 shareable quote card export.
  */
-
-const FLUX_API_URL = 'https://black-forest-labs-flux-1-schnell.hf.space/gradio_api/call/infer';
-const IDB_NAME = 'nur-damlasi-art-v1';
-const IDB_STORE = 'images';
-const MAX_CACHED_IMAGES = 40;
 
 const MOTIF_CONFIG = {
   nur: {
@@ -140,14 +130,11 @@ export function analyzePassageMood(text, bookId = 'sozler', seedOffset = 0) {
   const palette = cfg.palettes[paletteIdx];
   const baseSeed = hashString(`${bookId}:${lower.slice(0, 120)}:${seedOffset}`) % 2147483640;
 
-  const fullPrompt = `${cfg.prompt}, no text, no letters, no watermark, no people, no faces, no signatures, soft museum-quality fine art painting, rich harmonious composition`;
-
   return {
     motif: bestKey,
     label: cfg.label,
     palette,
-    seed: baseSeed,
-    prompt: fullPrompt
+    seed: baseSeed
   };
 }
 
@@ -423,175 +410,6 @@ export function renderProceduralArt(canvas, passage, seedOffset = 0) {
   drawTezhipFrame(ctx, w, h, gold);
 
   return mood;
-}
-
-/* ==========================================================================
-   IndexedDB LRU Cache for Free AI Images (max 40 entries)
-   ========================================================================== */
-
-function openArtDB() {
-  return new Promise((resolve, reject) => {
-    if (!('indexedDB' in window)) {
-      resolve(null);
-      return;
-    }
-    const req = indexedDB.open(IDB_NAME, 1);
-    req.onupgradeneeded = () => {
-      const db = req.result;
-      if (!db.objectStoreNames.contains(IDB_STORE)) {
-        const store = db.createObjectStore(IDB_STORE, { keyPath: 'key' });
-        store.createIndex('ts', 'ts', { unique: false });
-      }
-    };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => resolve(null);
-  });
-}
-
-async function getCachedArtBlob(cacheKey) {
-  try {
-    const db = await openArtDB();
-    if (!db) return null;
-    return await new Promise((resolve) => {
-      const tx = db.transaction(IDB_STORE, 'readonly');
-      const store = tx.objectStore(IDB_STORE);
-      const req = store.get(cacheKey);
-      req.onsuccess = () => resolve(req.result ? req.result.blob : null);
-      req.onerror = () => resolve(null);
-    });
-  } catch {
-    return null;
-  }
-}
-
-async function putCachedArtBlob(cacheKey, blob) {
-  try {
-    const db = await openArtDB();
-    if (!db) return;
-    await new Promise((resolve) => {
-      const tx = db.transaction(IDB_STORE, 'readwrite');
-      const store = tx.objectStore(IDB_STORE);
-      store.put({ key: cacheKey, blob, ts: Date.now() });
-
-      // LRU eviction beyond MAX_CACHED_IMAGES
-      const idx = store.index('ts');
-      const countReq = store.count();
-      countReq.onsuccess = () => {
-        const excess = countReq.result - MAX_CACHED_IMAGES;
-        if (excess > 0) {
-          let removed = 0;
-          idx.openCursor().onsuccess = (ev) => {
-            const cursor = ev.target.result;
-            if (cursor && removed < excess) {
-              cursor.delete();
-              removed += 1;
-              cursor.continue();
-            }
-          };
-        }
-      };
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
-    });
-  } catch {
-    // Ignore storage quota errors cleanly
-  }
-}
-
-/* ==========================================================================
-   Layer 2: Free FLUX.1-schnell AI Image via Gradio SSE Endpoint
-   ========================================================================== */
-
-function extractImageUrlFromSSE(sseText) {
-  const lines = sseText.split(/\r?\n/);
-  let currentEvent = '';
-  for (const line of lines) {
-    if (line.startsWith('event:')) {
-      currentEvent = line.slice(6).trim();
-    } else if (line.startsWith('data:') && currentEvent === 'complete') {
-      const payloadStr = line.slice(5).trim();
-      try {
-        const parsed = JSON.parse(payloadStr);
-        const first = Array.isArray(parsed) ? parsed[0] : parsed;
-        if (first && typeof first.url === 'string' && first.url.startsWith('http')) {
-          return first.url;
-        }
-      } catch {
-        return null;
-      }
-    }
-  }
-  return null;
-}
-
-/**
- * Generates or loads a cached FLUX.1-schnell image for the given passage.
- * Returns { objectUrl, fromCache } or null on graceful fallback.
- */
-export async function generateAiArt(passage, seedOffset = 0, externalSignal = null, forceFresh = false) {
-  if (!passage) return null;
-  const cacheKey = `${passage.id}:s${seedOffset}`;
-
-  if (!forceFresh) {
-    const cachedBlob = await getCachedArtBlob(cacheKey);
-    if (cachedBlob && cachedBlob.size > 2000) {
-      return { objectUrl: URL.createObjectURL(cachedBlob), fromCache: true };
-    }
-  }
-
-  if (!navigator.onLine) return null;
-
-  const mood = analyzePassageMood(passage.text, passage.bookId, seedOffset);
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 28000);
-
-  const onExternalAbort = () => controller.abort();
-  if (externalSignal) {
-    if (externalSignal.aborted) {
-      clearTimeout(timeoutId);
-      return null;
-    }
-    externalSignal.addEventListener('abort', onExternalAbort, { once: true });
-  }
-
-  try {
-    const postResp = await fetch(FLUX_API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        data: [mood.prompt, mood.seed, false, 640, 400, 4]
-      }),
-      signal: controller.signal
-    });
-
-    if (!postResp.ok) return null;
-    const postJson = await postResp.json();
-    const eventId = postJson && postJson.event_id;
-    if (!eventId) return null;
-
-    const sseResp = await fetch(`${FLUX_API_URL}/${encodeURIComponent(eventId)}`, {
-      signal: controller.signal
-    });
-    if (!sseResp.ok) return null;
-    const sseText = await sseResp.text();
-    const imageUrl = extractImageUrlFromSSE(sseText);
-    if (!imageUrl) return null;
-
-    const imgResp = await fetch(imageUrl, { signal: controller.signal });
-    if (!imgResp.ok) return null;
-    const blob = await imgResp.blob();
-    if (!blob || blob.size < 2000) return null;
-
-    await putCachedArtBlob(cacheKey, blob);
-    return { objectUrl: URL.createObjectURL(blob), fromCache: false };
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timeoutId);
-    if (externalSignal) {
-      externalSignal.removeEventListener('abort', onExternalAbort);
-    }
-  }
 }
 
 /* ==========================================================================
